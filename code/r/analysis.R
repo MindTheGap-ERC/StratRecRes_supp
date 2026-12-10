@@ -253,22 +253,6 @@ step(tavg_glm)
 step(disorder_glm)
 step(ssd_glm)
 
-# Write summary to csv file
-x = summary(tavg_glm)
-coeff = as.data.frame(x$coefficients)
-coeff[,1:3] = round(coeff[,1:3], 3)
-write.csv(coeff, file = "data/res/tavg_glm_res.csv")
-
-x = summary(disorder_glm)
-coeff = as.data.frame(x$coefficients)
-coeff[,1:3] = round(coeff[,1:3], 3)
-write.csv(coeff, file = "data/res/disorder_glm_res.csv")
-
-x = summary(ssd_glm)
-coeff = as.data.frame(x$coefficients)
-coeff[,1:3] = round(coeff[,1:3], 3)
-write.csv(coeff, file = "data/res/ssd_glm_res.csv")
-
 ## Check for multicolinearity
 dd = data.frame( s1, m1, l1)
 cor_mat = cor(dd)
@@ -317,25 +301,36 @@ step(tavg_glm_std)
 step(disorder_glm_std)
 step(ssd_glm_std)
 
-# write summary to csv
-x = summary(tavg_glm_std)
-coeff = as.data.frame(x$coefficients)
-coeff[,1:3] = round(coeff[,1:3], 3)
-write.csv(coeff, file = "data/res/tavg_glm_std_res.csv")
-
-x = summary(disorder_glm_std)
-coeff = as.data.frame(x$coefficients)
-coeff[,1:3] = round(coeff[,1:3], 3)
-write.csv(coeff, file = "data/res/disorder_glm_std_res.csv")
-
-x = summary(ssd_glm_std)
-coeff = as.data.frame(x$coefficients)
-coeff[,1:3] = round(coeff[,1:3], 3)
-write.csv(coeff, file = "data/res/ssd_glm_std_res.csv")
-
 rsq_part_disorder_std = rsq::rsq.partial(disorder_glm_std,adj=TRUE)
 rsq_part_tavg_std = rsq::rsq.partial(tavg_glm_std, adj = TRUE)
 rsq_part_ssd_std = rsq::rsq.partial(ssd_glm_std, adj = TRUE)
+
+## Supplementary tables 2-4: GLMs of log10 time-averaging (table 2), log10 disorder (table 3)
+## and log10 safe sampling distance (table 4) on log10 S, D_b and L
+## (non-normalized and normalized). Partial R2 is not defined for the intercept.
+glm_table = function(model, rsq_obj, model_name){
+  co = summary(model)$coefficients
+  pr2 = c(NA, rsq_obj$partial.rsq)   # rsq.partial lists predictors in model order, without intercept
+  data.frame(model = model_name,
+             predictor = c("Intercept", "S", "D_b", "L"),
+             estimate = round(co[, "Estimate"], round_res),
+             std_error = round(co[, "Std. Error"], round_res),
+             t_value = round(co[, "t value"], round_res),
+             p = signif(co[, "Pr(>|t|)"], signif_digits),
+             partial_R2 = round(pr2, round_res),
+             row.names = NULL)
+}
+supp_table_2 = rbind(glm_table(tavg_glm,     rsq_part_tavg,     "non-normalized"),
+                     glm_table(tavg_glm_std, rsq_part_tavg_std, "normalized"))
+write.csv(supp_table_2, file = "data/res/supp_table_2.csv", row.names = FALSE)
+
+supp_table_3 = rbind(glm_table(disorder_glm,     rsq_part_disorder,     "non-normalized"),
+                     glm_table(disorder_glm_std, rsq_part_disorder_std, "normalized"))
+write.csv(supp_table_3, file = "data/res/supp_table_3.csv", row.names = FALSE)
+
+supp_table_4 = rbind(glm_table(ssd_glm,     rsq_part_ssd,     "non-normalized"),
+                     glm_table(ssd_glm_std, rsq_part_ssd_std, "normalized"))
+write.csv(supp_table_4, file = "data/res/supp_table_4.csv", row.names = FALSE)
 
 #### LM water depth vs tavg, disorder and tavg ####
 lm_ssd_wd = lm(ssd_log ~ wd_log, data = df)
@@ -384,6 +379,81 @@ w_stats_tavg = wilcox_stats("tavg")
 w_stats_disorder = wilcox_stats("disorder")
 w_stats_ssd = wilcox_stats("ssd")
 
+#### Add remaining statistics to results ####
+fmt_p = function(p) signif(p, signif_dig)
+sml_names = c("S", "D_b", "L")
+
+## Mann-Whitney U tests, saturated vs. not saturated, saved to a separate file
+## (sat = 0: not saturated, sat = 1: saturated)
+## A = W / (n_not_saturated * n_saturated) = P(value at not saturated site > value at saturated site)
+mwu_vars = list(S = w_stats_s,
+                D_b = w_stats_m,
+                L = w_stats_l,
+                time_averaging = w_stats_tavg,
+                stratigraphic_disorder = w_stats_disorder,
+                safe_sampling_distance = w_stats_ssd)
+mwu_res = do.call(rbind, lapply(names(mwu_vars), function(v){
+  w = mwu_vars[[v]]
+  data.frame(variable = v,
+             median_saturated = w$med[["1"]],
+             median_not_saturated = w$med[["0"]],
+             IQR_saturated = w$iqr[["1"]],
+             IQR_not_saturated = w$iqr[["0"]],
+             W = w$W,
+             A = w$A,
+             p = w$p)
+}))
+write.csv(mwu_res, file = "data/res/supp_table_1.csv", row.names = FALSE)
+
+## Logistic regression saturation ~ log10 water depth
+fit_wd_coef = summary(fit_wd)$coefficients
+fit_wd_ci = exp(confint(fit_wd)["wd_log", ])
+fit_wd_lrt = anova(fit_wd, test = "Chisq")
+fit_wd_pred = predict(fit_wd, data.frame(wd_log = log10(c(100, 4000))), type = "response")
+results["logreg sat~wd slope"]            = round(fit_wd_coef["wd_log", "Estimate"], round_res)
+results["logreg sat~wd slope SE"]         = round(fit_wd_coef["wd_log", "Std. Error"], round_res)
+results["logreg sat~wd Wald z"]           = round(fit_wd_coef["wd_log", "z value"], round_res)
+results["logreg sat~wd Wald p"]           = fmt_p(fit_wd_coef["wd_log", "Pr(>|z|)"])
+results["logreg sat~wd odds ratio per tenfold wd"] = round(exp(coef(fit_wd)[["wd_log"]]), round_res)
+results["logreg sat~wd odds ratio CI lower"] = round(fit_wd_ci[[1]], round_res)
+results["logreg sat~wd odds ratio CI upper"] = round(fit_wd_ci[[2]], round_res)
+results["logreg sat~wd LRT deviance"]     = round(fit_wd_lrt["wd_log", "Deviance"], round_res)
+results["logreg sat~wd LRT p"]            = fmt_p(fit_wd_lrt["wd_log", "Pr(>Chi)"])
+results["logreg sat~wd P(saturated) at 100 m"]  = round(fit_wd_pred[[1]], round_res)
+results["logreg sat~wd P(saturated) at 4000 m"] = round(fit_wd_pred[[2]], round_res)
+
+## Linear regressions on log10 water depth
+for (nm in c("tavg", "disorder", "ssd")){
+  m = get(paste0("lm_", nm, "_wd"))
+  results[paste("lm", nm, "~wd adj R2")] = round(rsq_adj_from_lm(m), round_res)
+  results[paste("lm", nm, "~wd slope")]  = round(slope_from_lm(m), round_res)
+  results[paste("lm", nm, "~wd p")]      = fmt_p(p_from_lm(m))
+}
+
+## Partial R2 of standardized GLMs (predictor order: S, D_b, L in all models)
+for (nm in c("tavg", "disorder", "ssd")){
+  pr2 = get(paste0("rsq_part_", nm, "_std"))$partial.rsq
+  results[paste("partial R2", nm, "std", sml_names)] = round(pr2, round_res)
+}
+
+## Variance inflation factors (predictor order: S, D_b, L in all models)
+for (nm in c("tavg", "disorder", "ssd")){
+  results[paste("VIF", nm, sml_names)]        = round(get(paste0("vif_", nm)), round_res)
+  results[paste("VIF", nm, "std", sml_names)] = round(get(paste0("vif_", nm, "_std")), round_res)
+}
+
+## Correlation between log10 predictors
+results["cor log10 S, log10 D_b"] = round(cor_mat["s1", "m1"], round_res)
+results["cor log10 S, log10 L"]   = round(cor_mat["s1", "l1"], round_res)
+results["cor log10 D_b, log10 L"] = round(cor_mat["m1", "l1"], round_res)
+
+#### Po4 core (Tomasovych et al. 2018) ####
+to = read.csv("data/tomasovych_et_al_2018/S0094837318000222sup002.csv", sep = ";")
+to2 = dplyr::filter(to, Station == "Po4 M21" & Outlier == "")
+df_te = data.frame("age" = to2$Age[!is.na(to2$Age)], "depth" = as.numeric(to2$max..depth..cm.)[!is.na(to2$Age)])
+results["IQR 110 cm depth Po4"] = IQR(df_te$age[df_te$depth == 110])
+results["deepest C. gibba shell younger than 25 years in Po4"] = max(df_te$depth[df_te$age <= 25])
+
 #### Save results ####
 re.df = data.frame(description = names(results), values = unname(results))
 write.csv(re.df, file = "data/res/results.csv")
@@ -395,13 +465,7 @@ cat("Done. Results are under \"figs/\"and \"data/res/results.csv\"\n")
 ########################################################################
 
 #### ADD in Po4 core & modeled ####
-
-# Data from Tomasovych et al 2018
-to = read.csv("data/tomasovych_et_al_2018/S0094837318000222sup002.csv", sep = ";")
-to2 = dplyr::filter(to, Station == "Po4 M21" & Outlier == "")
-df_te = data.frame("age" = to2$Age[!is.na(to2$Age)], "depth" = as.numeric(to2$max..depth..cm.)[!is.na(to2$Age)])
-results["IQR 110 cm depth Po4"] = IQR(df_te$age[df_te$depth == 110])
-results["deepest C. gibba shell younger than 25 years in Po4"] = max(df_te$depth[df_te$age <= 25])
+# df_te (Po4 data from Tomasovych et al. 2018) is loaded in the "Po4 core" section above
 
 plot_adms = function(){
   ## Axis limits for the Po4 figure
@@ -1032,6 +1096,24 @@ ggsave(filename = "figs/sml_overview.pdf",
        height = sml_overview_height_cm,
        units = "cm")
 
+## Values for figs/sml_overview.pdf panel d: saturation threshold in F_mix (dashed vertical line)
+## and median F_mix of all SMLBase entries and of each saturation category
+supp_fig_1 = data.frame(
+  quantity = c("F_mix saturation threshold (vertical line)",
+               "median F_mix all entries",
+               "median F_mix saturated",
+               "median F_mix not saturated"),
+  value = signif(c(F_mix_threshold,
+                   median(df$F_mix),
+                   median(df$F_mix[df$saturated == "Saturated"]),
+                   median(df$F_mix[df$saturated == "Not saturated"])),
+                 signif_digits),
+  n = c(NA,
+        nrow(df),
+        sum(df$saturated == "Saturated"),
+        sum(df$saturated == "Not saturated")))
+write.csv(supp_fig_1, file = "data/res/supp_figure_1.csv", row.names = FALSE)
+
 #### Coefficient plot ####
 aa = summary(ssd_glm_std)
 aa$coefficients |> signif(digits = signif_dig)
@@ -1190,3 +1272,22 @@ ggsave("figs/sml_pairs.pdf",
        height = sml_pairs_height_cm,
        units = "cm",
        bg = "white")
+
+## Values written onto the panels of figs/sml_pairs.pdf: Pearson correlation (r, p)
+## of the log10 values, one row per panel
+sml_pairs_panels = list(a = c(x = "S", y = "M"),
+                        b = c(x = "S", y = "L"),
+                        c = c(x = "M", y = "L"))
+sml_pairs_var_names = c(S = "S", M = "D_b", L = "L")
+sml_pairs_data = do.call(rbind, lapply(names(sml_pairs_panels), function(panel){
+  xv = sml_pairs_panels[[panel]][["x"]]
+  yv = sml_pairs_panels[[panel]][["y"]]
+  d = df[complete.cases(df[, paste0(c(xv, yv), "_log")]), ]
+  ct = cor.test(d[[paste0(xv, "_log")]], d[[paste0(yv, "_log")]], method = "pearson")
+  data.frame(panel = panel,
+             x_variable = sml_pairs_var_names[[xv]],
+             y_variable = sml_pairs_var_names[[yv]],
+             r = signif(unname(ct$estimate), signif_digits),
+             p = signif(ct$p.value, signif_digits))
+}))
+write.csv(sml_pairs_data, file = "data/res/supp_figure_2.csv", row.names = FALSE)

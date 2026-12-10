@@ -8,17 +8,73 @@
 "7","prop of saturated SMLs",79.1
 "8","F_mix saturation threshold",0.989
 "9","G saturation threshold",1.56
-"10","partial R2 disorder D_b",0.386
-"11","partial R2 disorder S",0.569
+"10","partial R2 disorder S",0.386
+"11","partial R2 disorder D_b",0.569
 "12","partial R2 disorder L",0.981
-"13","coeff disorder D_b",-0.057
-"14","coeff disorder S",0.063
+"13","coeff disorder S",-0.057
+"14","coeff disorder D_b",0.063
 "15","coeff disorder L",0.931
-"16","partial R2 tavg D_b",0.995
-"17","partial R2 tavg S",0.569
+"16","partial R2 tavg S",0.995
+"17","partial R2 tavg D_b",0.569
 "18","partial R2 tavg L",0.981
-"19","coeff tavg D_b",-1.057
-"20","coeff tavg S",0.063
+"19","coeff tavg S",-1.057
+"20","coeff tavg D_b",0.063
 "21","coeff tavg L",0.931
-"22","IQR 110 cm depth Po4",49
-"23","deepest C. gibba shell younger than 25 years in Po4",155
+"22","partial R2 ssd S",0.368
+"23","partial R2 ssd D_b",0.551
+"24","partial R2 ssd L",0.977
+"25","coeff ssd S",-0.06
+"26","coeff ssd D_b",0.065
+"27","coeff ssd L",0.928
+"28","logreg sat~wd slope",-0.984
+"29","logreg sat~wd slope SE",0.252
+"30","logreg sat~wd Wald z",-3.897
+"31","logreg sat~wd Wald p",9.74e-05
+"32","logreg sat~wd odds ratio per tenfold wd",0.374
+"33","logreg sat~wd odds ratio CI lower",0.224
+"34","logreg sat~wd odds ratio CI upper",0.605
+"35","logreg sat~wd LRT deviance",16.896
+"36","logreg sat~wd LRT p",3.95e-05
+"37","logreg sat~wd P(saturated) at 100 m",0.881
+"38","logreg sat~wd P(saturated) at 4000 m",0.604
+"39","lm tavg ~wd adj R2",0.308
+"40","lm tavg ~wd slope",0.753
+"41","lm tavg ~wd p",8.09e-25
+"42","lm disorder ~wd adj R2",0.024
+"43","lm disorder ~wd slope",-0.076
+"44","lm disorder ~wd p",0.00529
+"45","lm ssd ~wd adj R2",0.024
+"46","lm ssd ~wd slope",-0.077
+"47","lm ssd ~wd p",0.00506
+"48","partial R2 tavg std S",0.995
+"49","partial R2 tavg std D_b",0.569
+"50","partial R2 tavg std L",0.981
+"51","partial R2 disorder std S",0.386
+"52","partial R2 disorder std D_b",0.569
+"53","partial R2 disorder std L",0.981
+"54","partial R2 ssd std S",0.368
+"55","partial R2 ssd std D_b",0.551
+"56","partial R2 ssd std L",0.977
+"57","VIF tavg S",2.26
+"58","VIF tavg D_b",2.295
+"59","VIF tavg L",1.043
+"60","VIF tavg std S",2.26
+"61","VIF tavg std D_b",2.295
+"62","VIF tavg std L",1.043
+"63","VIF disorder S",2.26
+"64","VIF disorder D_b",2.295
+"65","VIF disorder L",1.043
+"66","VIF disorder std S",2.26
+"67","VIF disorder std D_b",2.295
+"68","VIF disorder std L",1.043
+"69","VIF ssd S",2.26
+"70","VIF ssd D_b",2.295
+"71","VIF ssd L",1.043
+"72","VIF ssd std S",2.26
+"73","VIF ssd std D_b",2.295
+"74","VIF ssd std L",1.043
+"75","cor log10 S, log10 D_b",0.739
+"76","cor log10 S, log10 L",-0.017
+"77","cor log10 D_b, log10 L",0.125
+"78","IQR 110 cm depth Po4",49
+"79","deepest C. gibba shell younger than 25 years in Po4",155
