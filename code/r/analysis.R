@@ -352,6 +352,23 @@ slope_from_lm = function(x){
 
 rsq_adj_from_lm(lm_ssd_wd)
 
+## Supplementary table 5: linear regressions of log10 time-averaging, log10 disorder
+## and log10 safe sampling distance on log10 water depth
+lm_wd_table = function(model, model_name){
+  co = summary(model)$coefficients
+  data.frame(model = model_name,
+             predictor = c("Intercept", "log10 water depth"),
+             estimate = round(co[, "Estimate"], round_res),
+             std_error = round(co[, "Std. Error"], round_res),
+             t_value = round(co[, "t value"], round_res),
+             p = signif(co[, "Pr(>|t|)"], signif_digits),
+             row.names = NULL)
+}
+supp_table_5 = rbind(lm_wd_table(lm_tavg_wd,     "log10 time-averaging"),
+                     lm_wd_table(lm_disorder_wd, "log10 stratigraphic disorder"),
+                     lm_wd_table(lm_ssd_wd,      "log10 safe sampling distance"))
+write.csv(supp_table_5, file = "data/res/supp_table_5.csv", row.names = FALSE)
+
 
 #### Logistic regression saturation vs. water depth ####
 fit_wd <- glm(sat ~ wd_log, family = binomial, data = df)
@@ -1225,6 +1242,24 @@ ggsave("figs/wd_vs_sml.pdf",
        height = wd_vs_sml_height_cm,
        units = "cm",
        bg = "white")
+
+## values printed on the panels of figs/wd_vs_sml.pdf (rounded as in plot_wd_panel)
+wd_vs_sml_models = list(a = lm_wd_S, b = lm_wd_M, c = lm_wd_L)
+supp_figure_4 = data.frame(
+  panel = names(wd_vs_sml_models),
+  response = c("log10 sediment accumulation rate", "log10 biodiffusion", "log10 mixing depth"),
+  predictor = "log10 water depth",
+  adj_R2 = sapply(wd_vs_sml_models, function(m) round(rsq_adj_from_lm(m), 3)),
+  p = sapply(wd_vs_sml_models, function(m) signif(p_from_lm(m), signif_digits)),
+  slope = sapply(wd_vs_sml_models, function(m) round(slope_from_lm(m), 3)),
+  row.names = NULL)
+write.csv(supp_figure_4, file = "data/res/supp_figure_4.csv", row.names = FALSE)
+
+## Supplementary table 6: linear regressions of log10 S, log10 D_b and log10 L on log10 water depth
+supp_table_6 = rbind(lm_wd_table(lm_wd_S, "log10 sediment accumulation rate"),
+                     lm_wd_table(lm_wd_M, "log10 biodiffusion"),
+                     lm_wd_table(lm_wd_L, "log10 mixing depth"))
+write.csv(supp_table_6, file = "data/res/supp_table_6.csv", row.names = FALSE)
 
 #### Pairwise scatterplots of S, M, L ####
 plot_sml_pairs = function(){
