@@ -58,6 +58,19 @@ coef_whisker_size = 1
 single_col_width_cm = 8.5
 double_col_width_cm = 19
 
+## Saving figures: every figure is saved as pdf and as png
+png_dpi = 800
+save_fig = function(filename, plot, ..., device = NULL){
+  #' @title save a figure as pdf and png
+  #'
+  #' @param filename path of the pdf file, the png gets the same name with extension .png
+  #' @param plot ggplot object
+  #' @param ... further arguments passed to ggsave (width, height, units, bg)
+  #' @param device device used for the pdf, the png always uses the png device
+  ggsave(filename = filename, plot = plot, device = device, ...)
+  ggsave(filename = sub("\\.pdf$", ".png", filename), plot = plot, device = "png", dpi = png_dpi, ...)
+}
+
 ## Axis labels
 fmix_label = expression( "Dimless time-averaging/disorder" ~ F[mix] ~ " [-]" )
 g_label = expression( Mixing~intensity~G  ~  group("[","-","]") )
@@ -529,7 +542,7 @@ plot_adms = function(){
   
 }
 adms_height_cm = 9
-ggsave(filename = "figs/adms_po_and_modeled.pdf",
+save_fig(filename = "figs/figure_1.pdf",
        plot = plot_adms(),
        bg = "white",
        width = double_col_width_cm,
@@ -635,7 +648,7 @@ plot_dimless_add = function(){
 
 dimless_add_height_cm = 8.5
 
-ggsave(filename = "figs/dimless_add.pdf",
+save_fig(filename = "figs/figure_2.pdf",
        plot = plot_dimless_add(),
        height = dimless_add_height_cm,
        width = single_col_width_cm,
@@ -792,7 +805,7 @@ return(p_comb)
 }
 
 dimless_mixing_height_cm = 10
-ggsave(filename = "figs/f_mix_and_rev_prob.pdf",
+save_fig(filename = "figs/figure_3.pdf",
        plot = plot_fmix_rev_prob(),
        bg = "white",
        width = double_col_width_cm,
@@ -889,7 +902,7 @@ saturation_state_plot = function(){
 }
 
 saturation_state_height_cm = 20
-ggsave(filename = "figs/saturation_state.pdf",
+save_fig(filename = "figs/figure_4.pdf",
        plot = saturation_state_plot(),
        width = double_col_width_cm,
        height = saturation_state_height_cm,
@@ -965,7 +978,7 @@ plot_glm_summary_fig = function(){
                     legend = "bottom")
 }
 glm_summary_height_cm = 21
-ggsave("figs/glm_summary_fig.pdf",
+save_fig("figs/figure_5.pdf",
        plot = plot_glm_summary_fig(),
        width = double_col_width_cm,
        height = glm_summary_height_cm,
@@ -1057,12 +1070,12 @@ plot_wd_vs_params = function(){
 }
 
 wd_params_height_cm = 15
-ggsave(filename = "figs/water_depth_vs_params.pdf",
+save_fig(filename = "figs/figure_6.pdf",
        plot = plot_wd_vs_params(),
        bg = "white",
        width = double_col_width_cm,
        height = wd_params_height_cm,
-       unit = "cm")
+       units = "cm")
 
 #### Figure: Overview of SML parameters ####
 plot_sml_overview_fig = function(){
@@ -1106,14 +1119,14 @@ plot_sml_overview_fig = function(){
                     ncol = 2, nrow = 2)
 }
 sml_overview_height_cm = 18
-ggsave(filename = "figs/sml_overview.pdf",
+save_fig(filename = "figs/supp_figure_1.pdf",
        plot = plot_sml_overview_fig(),
        bg = "white",
        width = double_col_width_cm,
        height = sml_overview_height_cm,
        units = "cm")
 
-## Values for figs/sml_overview.pdf panel d: saturation threshold in F_mix (dashed vertical line)
+## Values for figs/supp_figure_1.pdf panel d: saturation threshold in F_mix (dashed vertical line)
 ## and median F_mix of all SMLBase entries and of each saturation category
 supp_fig_1 = data.frame(
   quantity = c("F_mix saturation threshold (vertical line)",
@@ -1172,7 +1185,7 @@ make_coeff_plots = function(){
 }
 
 coeff_plots_height_cm = 21
-ggsave(filename = "figs/coefficient_plots.pdf",
+save_fig(filename = "figs/supp_figure_3.pdf",
        plot = make_coeff_plots(),
        width = double_col_width_cm,
        height = coeff_plots_height_cm,
@@ -1210,12 +1223,13 @@ plot_wd_vs_s = function(){
 }
 
 wd_vs_sed_height_cm = 9
-ggsave("figs/wd_vs_sed_acc.pdf",
-       plot = plot_wd_vs_s(),
-       width = single_col_width_cm,
-       height = wd_vs_sed_height_cm,
-       units = "cm",
-       bg = "white")
+# not saved: same data as panel a of supp_figure_4. Uncomment to save as separate figure
+# save_fig("figs/wd_vs_sed_acc.pdf",
+#        plot = plot_wd_vs_s(),
+#        width = single_col_width_cm,
+#        height = wd_vs_sed_height_cm,
+#        units = "cm",
+#        bg = "white")
 
 #### S, M, L vs. water depth ####
 plot_wd_vs_sml = function(){
@@ -1236,14 +1250,14 @@ plot_wd_vs_sml = function(){
 }
 
 wd_vs_sml_height_cm = 8
-ggsave("figs/wd_vs_sml.pdf",
+save_fig("figs/supp_figure_4.pdf",
        plot = plot_wd_vs_sml(),
        width = double_col_width_cm,
        height = wd_vs_sml_height_cm,
        units = "cm",
        bg = "white")
 
-## values printed on the panels of figs/wd_vs_sml.pdf (rounded as in plot_wd_panel)
+## values printed on the panels of figs/supp_figure_4.pdf (rounded as in plot_wd_panel)
 wd_vs_sml_models = list(a = lm_wd_S, b = lm_wd_M, c = lm_wd_L)
 supp_figure_4 = data.frame(
   panel = names(wd_vs_sml_models),
@@ -1301,14 +1315,14 @@ plot_sml_pairs = function(){
 }
 
 sml_pairs_height_cm = 8
-ggsave("figs/sml_pairs.pdf",
+save_fig("figs/supp_figure_2.pdf",
        plot = plot_sml_pairs(),
        width = double_col_width_cm,
        height = sml_pairs_height_cm,
        units = "cm",
        bg = "white")
 
-## Values written onto the panels of figs/sml_pairs.pdf: Pearson correlation (r, p)
+## Values written onto the panels of figs/supp_figure_2.pdf: Pearson correlation (r, p)
 ## of the log10 values, one row per panel
 sml_pairs_panels = list(a = c(x = "S", y = "M"),
                         b = c(x = "S", y = "L"),
