@@ -488,6 +488,35 @@ results["deepest C. gibba shell younger than 25 years in Po4"] = max(df_te$depth
 re.df = data.frame(description = names(results), values = unname(results))
 write.csv(re.df, file = "data/res/results.csv")
 
+## Results quoted in the main text: SMLBase sample sizes, saturation state and thresholds,
+## median safe sampling distance. Sites are saturated if G > G_threshold, i.e. Pe < 1/G_threshold,
+## equivalently F_mix > F_mix_threshold (= 90% of the maximal F_mix)
+n_sat = sum(df$saturated == "Saturated")
+n_not_sat = sum(df$saturated == "Not saturated")
+results_in_text = data.frame(
+  quantity = c("number of entries in SMLBase",
+               "number of SMLBase entries used (positive S, D_b and water depth)",
+               "number of saturated sites",
+               "number of not saturated sites",
+               "proportion of saturated sites",
+               "saturation threshold Peclet number (saturated if Pe below)",
+               "saturation threshold G = 1/Pe (saturated if G above)",
+               "saturation threshold F_mix (saturated if F_mix above)",
+               "maximal F_mix",
+               "median safe sampling distance"),
+  value = c(nrow(smlbase),
+            nrow(df),
+            n_sat,
+            n_not_sat,
+            signif(100 * n_sat / nrow(df), signif_digits),
+            signif(1 / G_threshold, signif_digits),
+            signif(G_threshold, signif_digits),
+            signif(F_mix_threshold, signif_digits),
+            signif(max(tavg_dimless), signif_digits),
+            signif(median(df$ssd), signif_digits)),
+  unit = c("", "", "", "", "%", "-", "-", "-", "-", "cm"))
+write.csv(results_in_text, file = "data/res/results_in_text.csv", row.names = FALSE)
+
 cat("Done. Results are under \"figs/\"and \"data/res/results.csv\"\n")
 
 ########################################################################
@@ -497,10 +526,12 @@ cat("Done. Results are under \"figs/\"and \"data/res/results.csv\"\n")
 #### ADD in Po4 core & modeled ####
 # df_te (Po4 data from Tomasovych et al. 2018) is loaded in the "Po4 core" section above
 
+## Axis limits for the Po4 figure; shells outside these limits are not plotted
+po4_age_lim = 150   # a
+po4_depth_lim = 115 # cm
 plot_adms = function(){
-  ## Axis limits for the Po4 figure
-  age_lim = 150
-  depth_lim = 115
+  age_lim = po4_age_lim
+  depth_lim = po4_depth_lim
   # remove samples deeper and older than plot boundaries
   df_te = dplyr::filter(df_te, depth <= depth_lim & age <= age_lim)
   p1 = ggplot(df_te, aes(x = age, y = depth)) + 
@@ -548,6 +579,21 @@ save_fig(filename = "figs/figure_1.pdf",
        width = double_col_width_cm,
        height = adms_height_cm,
        units = "cm")
+
+## Values for figs/figure_1.pdf panel a (core Po4, Tomasovych et al. 2018):
+## time-averaging at the bottom of the core (IQR of shell ages at 110 cm depth, from results)
+## and disorder (deepest C. gibba shell younger than 25 years among the plotted shells,
+## i.e. within po4_depth_lim and po4_age_lim)
+df_te_plotted = dplyr::filter(df_te, depth <= po4_depth_lim & age <= po4_age_lim)
+figure_1 = data.frame(
+  panel = "a",
+  quantity = c("time-averaging at bottom of core: IQR of shell ages at 110 cm depth [a]",
+               "number of dated shells at 110 cm depth",
+               "disorder: depth of deepest C. gibba shell younger than 25 years, plotted shells only [cm]"),
+  value = c(results[["IQR 110 cm depth Po4"]],
+            sum(df_te$depth == 110),
+            max(df_te_plotted$depth[df_te_plotted$age <= 25])))
+write.csv(figure_1, file = "data/res/figure_1.csv", row.names = FALSE)
 
 #### dimensionless ADD ####
 plot_dimless_add = function(){
@@ -909,6 +955,44 @@ save_fig(filename = "figs/figure_4.pdf",
        units = "cm",
        device = cairo_pdf)
 
+## Values printed on the panels of figs/figure_4.pdf (rounded as in saturation_state_plot):
+## panel a: logistic regression of saturation on log10 water depth (odds ratio per tenfold
+## increase in water depth with 95% profile CI, likelihood-ratio test);
+## panels b-g: Mann-Whitney U tests saturated vs. not saturated (W, p, A), cf. supplementary table 1
+fig_4_or_ci = exp(confint(fit_wd)["wd_log", ])
+fig_4_lrt = anova(fit_wd, test = "Chisq")
+figure_4 = data.frame(
+  panel = "a",
+  quantity = c("odds ratio per tenfold water depth",
+               "odds ratio 95% CI lower",
+               "odds ratio 95% CI upper",
+               "LRT df",
+               "LRT chi2",
+               "LRT p"),
+  value = c(signif(exp(coef(fit_wd)[["wd_log"]]), signif_digits),
+            signif(fig_4_or_ci[[1]], signif_digits),
+            signif(fig_4_or_ci[[2]], signif_digits),
+            fig_4_lrt["wd_log", "Df"],
+            signif(fig_4_lrt["wd_log", "Deviance"], signif_digits),
+            signif(fig_4_lrt["wd_log", "Pr(>Chi)"], signif_digits)))
+fig_4_mwu_vars = c(b = "S_log", c = "M_log", d = "L_log",
+                   e = "tavg_log", f = "disorder_log", g = "ssd_log")
+fig_4_mwu_names = c(b = "S", c = "D_b", d = "L",
+                    e = "time-averaging", f = "stratigraphic disorder", g = "safe sampling distance")
+for (panel in names(fig_4_mwu_vars)){
+  d = df[is.finite(df[[fig_4_mwu_vars[[panel]]]]), ]   # same data as in the panel
+  res = suppressWarnings(wilcox.test(d[[fig_4_mwu_vars[[panel]]]] ~ d$sat))
+  W = unname(res$statistic)
+  A = W / (sum(d$sat == 1) * sum(d$sat == 0))
+  figure_4 = rbind(figure_4,
+                   data.frame(panel = panel,
+                              quantity = paste(c("Mann-Whitney W", "Mann-Whitney p", "Mann-Whitney A"),
+                                               fig_4_mwu_names[[panel]]),
+                              value = signif(c(W, res$p.value, A), signif_digits)))
+}
+remove(d, res, W, A, panel)
+write.csv(figure_4, file = "data/res/figure_4.csv", row.names = FALSE)
+
 #### GLM S, M, L vs tavg, disorder, ssd ####
 tavg_y_axis_lims = range(log10(c(df$tavg* 1.3, df$tavg * 0.8)))
 disorder_y_axis_lims = range(log10(c(1.1 * df$disorder, 0.9 * df$disorder)))
@@ -977,6 +1061,25 @@ plot_glm_summary_fig = function(){
                     common.legend = TRUE,
                     legend = "bottom")
 }
+## Values printed on the panels of figs/figure_5.pdf (rounded as in plot_partial_panel):
+## partial R2, p (F test via drop1) and slope of the non-normalized GLMs,
+## one row per panel. Corresponds to the non-normalized rows of supplementary tables 2-4
+fig_5_panel_values = function(model, rsq_obj, response){
+  xvars = c("s1", "m1", "l1")
+  pr2 = setNames(rsq_obj$partial.rsq, rsq_obj$variable)
+  data.frame(response = response,
+             predictor = c("log10 S", "log10 D_b", "log10 L"),
+             partial_R2 = round(pr2[xvars], 3),
+             p = signif(p_from_glm(model)[xvars], signif_digits),
+             slope = round(coef(model)[xvars], 3),
+             row.names = NULL)
+}
+figure_5 = rbind(fig_5_panel_values(tavg_glm,     rsq_part_tavg,     "log10 time-averaging"),
+                 fig_5_panel_values(disorder_glm, rsq_part_disorder, "log10 disorder"),
+                 fig_5_panel_values(ssd_glm,      rsq_part_ssd,      "log10 safe sampling distance"))
+figure_5 = cbind(panel = letters[1:9], figure_5)
+write.csv(figure_5, file = "data/res/figure_5.csv", row.names = FALSE)
+
 glm_summary_height_cm = 21
 save_fig("figs/figure_5.pdf",
        plot = plot_glm_summary_fig(),
@@ -1076,6 +1179,27 @@ save_fig(filename = "figs/figure_6.pdf",
        width = double_col_width_cm,
        height = wd_params_height_cm,
        units = "cm")
+
+## Values printed on the panels of figs/figure_6.pdf (rounded as in plot_wd_panel):
+## adj. R2, p and slope of the regressions on log10 water depth (panels a-c),
+## and the median safe sampling distance (panel d, dashed horizontal line)
+fig_6_models = list(a = lm_tavg_wd, b = lm_disorder_wd, c = lm_ssd_wd)
+fig_6_responses = c(a = "log10 time-averaging",
+                    b = "log10 disorder",
+                    c = "log10 safe sampling distance")
+figure_6 = do.call(rbind, lapply(names(fig_6_models), function(panel){
+  m = fig_6_models[[panel]]
+  data.frame(panel = panel,
+             quantity = paste(c("adj. R2", "p", "slope"), fig_6_responses[[panel]], "~ log10 water depth"),
+             value = c(round(rsq_adj_from_lm(m), 3),
+                       signif(p_from_lm(m), signif_digits),
+                       round(slope_from_lm(m), 3)))
+}))
+figure_6 = rbind(figure_6,
+                 data.frame(panel = "d",
+                            quantity = "median safe sampling distance [cm] (dashed line)",
+                            value = signif(median(df$ssd), signif_digits)))
+write.csv(figure_6, file = "data/res/figure_6.csv", row.names = FALSE)
 
 #### Figure: Overview of SML parameters ####
 plot_sml_overview_fig = function(){
