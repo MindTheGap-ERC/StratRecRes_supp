@@ -439,7 +439,8 @@ write.csv(mwu_res, file = "data/res/supp_table_1.csv", row.names = FALSE)
 fit_wd_coef = summary(fit_wd)$coefficients
 fit_wd_ci = exp(confint(fit_wd)["wd_log", ])
 fit_wd_lrt = anova(fit_wd, test = "Chisq")
-fit_wd_pred = predict(fit_wd, data.frame(wd_log = log10(c(100, 4000))), type = "response")
+sat_prob_wd = c(100, 4000) # water depths (m) at which the probability of saturation is evaluated
+fit_wd_pred = predict(fit_wd, data.frame(wd_log = log10(sat_prob_wd)), type = "response")
 results["logreg sat~wd slope"]            = round(fit_wd_coef["wd_log", "Estimate"], round_res)
 results["logreg sat~wd slope SE"]         = round(fit_wd_coef["wd_log", "Std. Error"], round_res)
 results["logreg sat~wd Wald z"]           = round(fit_wd_coef["wd_log", "z value"], round_res)
@@ -449,8 +450,7 @@ results["logreg sat~wd odds ratio CI lower"] = round(fit_wd_ci[[1]], round_res)
 results["logreg sat~wd odds ratio CI upper"] = round(fit_wd_ci[[2]], round_res)
 results["logreg sat~wd LRT deviance"]     = round(fit_wd_lrt["wd_log", "Deviance"], round_res)
 results["logreg sat~wd LRT p"]            = fmt_p(fit_wd_lrt["wd_log", "Pr(>Chi)"])
-results["logreg sat~wd P(saturated) at 100 m"]  = round(fit_wd_pred[[1]], round_res)
-results["logreg sat~wd P(saturated) at 4000 m"] = round(fit_wd_pred[[2]], round_res)
+results[paste0("logreg sat~wd P(saturated) at ", sat_prob_wd, " m")] = round(fit_wd_pred, round_res)
 
 ## Linear regressions on log10 water depth
 for (nm in c("tavg", "disorder", "ssd")){
@@ -515,6 +515,14 @@ results_in_text = data.frame(
             signif(max(tavg_dimless), signif_digits),
             signif(median(df$ssd), signif_digits)),
   unit = c("", "", "", "", "%", "-", "-", "-", "-", "cm"))
+## probability of saturation at fixed water depths (logistic regression saturation ~ log10 water depth)
+results_in_text = rbind(results_in_text,
+  data.frame(quantity = paste("water depth", seq_along(sat_prob_wd), "for probability of saturation"),
+             value = sat_prob_wd,
+             unit = "m"),
+  data.frame(quantity = paste("probability of saturation at water depth", seq_along(sat_prob_wd)),
+             value = signif(unname(fit_wd_pred), signif_digits),
+             unit = "-"))
 write.csv(results_in_text, file = "data/res/results_in_text.csv", row.names = FALSE)
 
 cat("Done. Results are under \"figs/\"and \"data/res/results.csv\"\n")
