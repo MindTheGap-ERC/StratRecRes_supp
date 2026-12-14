@@ -1,5 +1,7 @@
 # StratRecRes_supp
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25184782.svg)](https://doi.org/10.5281/zenodo.25184782)
+
 Code and supplementary data for "Despite mixing, sediment accumulation governs the resolution of the sedimentary record".
 
 ## Authors
@@ -12,7 +14,7 @@ ORCID: [0000-0003-1559-1838](https://orcid.org/0000-0003-1559-1838)
 
 ## Requirements
 
-R version >= 4.2, optionally Matlab 2006a or more recent.
+R version >= 4.5, optionally Matlab 2017a or more recent.
 
 ## Reproduction
 
@@ -53,6 +55,12 @@ Copyright 2023-2026 Netherlands eScience Center and Utrecht University
 ## License
 
 Apache 2.0 License, see LICENSE file for license text.
+
+## Citation
+
+To cite this repository, please use
+
+* Hohmann, N. (2026). Despite mixing, sediment accumulation governs the resolution of the sedimentary record - Supplementary data and code (Version v1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25184782
 
 ## Funding information
 
