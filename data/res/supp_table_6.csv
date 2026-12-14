@@ -1,0 +1,7 @@
+"model","predictor","estimate","std_error","t_value","p"
+"log10 sediment accumulation rate","Intercept",0.92,0.15,6.131,2.91e-09
+"log10 sediment accumulation rate","log10 water depth",-0.829,0.057,-14.617,1.72e-36
+"log10 biodiffusion","Intercept",3.128,0.206,15.155,1.86e-38
+"log10 biodiffusion","log10 water depth",-1.048,0.078,-13.44,3.14e-32
+"log10 mixing depth","Intercept",0.966,0.074,13.136,3.87e-31
+"log10 mixing depth","log10 water depth",-0.06,0.028,-2.17,0.0309

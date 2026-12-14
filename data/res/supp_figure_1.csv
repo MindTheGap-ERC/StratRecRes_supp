@@ -1,0 +1,5 @@
+"quantity","value","n"
+"F_mix saturation threshold (vertical line)",0.989,NA
+"median F_mix all entries",1.08,287
+"median F_mix saturated",1.08,227
+"median F_mix not saturated",0.884,60
