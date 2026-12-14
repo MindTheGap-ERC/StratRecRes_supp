@@ -1,0 +1,7 @@
+"model","predictor","estimate","std_error","t_value","p"
+"log10 time-averaging","Intercept",0.096,0.176,0.544,0.587
+"log10 time-averaging","log10 water depth",0.753,0.066,11.331,8.09e-25
+"log10 stratigraphic disorder","Intercept",1.015,0.072,14.144,9.05e-35
+"log10 stratigraphic disorder","log10 water depth",-0.076,0.027,-2.811,0.00529
+"log10 safe sampling distance","Intercept",1.181,0.072,16.442,3.5e-43
+"log10 safe sampling distance","log10 water depth",-0.077,0.027,-2.825,0.00506

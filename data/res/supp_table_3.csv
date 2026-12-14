@@ -1,0 +1,9 @@
+"model","predictor","estimate","std_error","t_value","p","partial_R2"
+"non-normalized","Intercept",-0.032,0.008,-3.861,0.00014,NA
+"non-normalized","S",-0.057,0.004,-13.386,5.44e-32,0.386
+"non-normalized","D_b",0.063,0.003,19.406,6.27e-54,0.569
+"non-normalized","L",0.931,0.008,120.296,5.09e-245,0.981
+"normalized","Intercept",0,0.008,0,1,NA
+"normalized","S",-0.155,0.012,-13.386,5.44e-32,0.386
+"normalized","D_b",0.227,0.012,19.406,6.27e-54,0.569
+"normalized","L",0.949,0.008,120.296,5.09e-245,0.981

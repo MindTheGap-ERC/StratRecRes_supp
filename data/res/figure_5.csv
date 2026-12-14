@@ -1,0 +1,10 @@
+"panel","response","predictor","partial_R2","p","slope"
+"a","log10 time-averaging","log10 S",0.995,0,-1.057
+"b","log10 time-averaging","log10 D_b",0.569,6.27e-54,0.063
+"c","log10 time-averaging","log10 L",0.981,5.09e-245,0.931
+"d","log10 disorder","log10 S",0.386,5.44e-32,-0.057
+"e","log10 disorder","log10 D_b",0.569,6.27e-54,0.063
+"f","log10 disorder","log10 L",0.981,5.09e-245,0.931
+"g","log10 safe sampling distance","log10 S",0.368,2.79e-30,-0.06
+"h","log10 safe sampling distance","log10 D_b",0.551,2.51e-51,0.065
+"i","log10 safe sampling distance","log10 L",0.977,5.31e-235,0.928

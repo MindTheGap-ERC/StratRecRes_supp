@@ -1,0 +1,4 @@
+"panel","response","predictor","adj_R2","p","slope"
+"a","log10 sediment accumulation rate","log10 water depth",0.426,1.72e-36,-0.829
+"b","log10 biodiffusion","log10 water depth",0.386,3.14e-32,-1.048
+"c","log10 mixing depth","log10 water depth",0.013,0.0309,-0.06

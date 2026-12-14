@@ -1,0 +1,25 @@
+"panel","quantity","value"
+"a","odds ratio per tenfold water depth",0.374
+"a","odds ratio 95% CI lower",0.224
+"a","odds ratio 95% CI upper",0.605
+"a","LRT df",1
+"a","LRT chi2",16.9
+"a","LRT p",3.95e-05
+"b","Mann-Whitney W S",6370
+"b","Mann-Whitney p S",0.441
+"b","Mann-Whitney A S",0.468
+"c","Mann-Whitney W D_b",2130
+"c","Mann-Whitney p D_b",2.36e-16
+"c","Mann-Whitney A D_b",0.156
+"d","Mann-Whitney W L",8750
+"d","Mann-Whitney p L",0.000669
+"d","Mann-Whitney A L",0.642
+"e","Mann-Whitney W time-averaging",7550
+"e","Mann-Whitney p time-averaging",0.196
+"e","Mann-Whitney A time-averaging",0.554
+"f","Mann-Whitney W stratigraphic disorder",7150
+"f","Mann-Whitney p stratigraphic disorder",0.556
+"f","Mann-Whitney A stratigraphic disorder",0.525
+"g","Mann-Whitney W safe sampling distance",7080
+"g","Mann-Whitney p safe sampling distance",0.631
+"g","Mann-Whitney A safe sampling distance",0.52

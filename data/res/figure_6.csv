@@ -1,0 +1,11 @@
+"panel","quantity","value"
+"a","adj. R2 log10 time-averaging ~ log10 water depth",0.308
+"a","p log10 time-averaging ~ log10 water depth",8.09e-25
+"a","slope log10 time-averaging ~ log10 water depth",0.753
+"b","adj. R2 log10 disorder ~ log10 water depth",0.024
+"b","p log10 disorder ~ log10 water depth",0.00529
+"b","slope log10 disorder ~ log10 water depth",-0.076
+"c","adj. R2 log10 safe sampling distance ~ log10 water depth",0.024
+"c","p log10 safe sampling distance ~ log10 water depth",0.00506
+"c","slope log10 safe sampling distance ~ log10 water depth",-0.077
+"d","median safe sampling distance [cm] (dashed line)",11.2
