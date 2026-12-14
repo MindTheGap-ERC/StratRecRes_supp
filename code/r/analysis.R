@@ -3,7 +3,6 @@ library(ggplot2)
 library(dotwhisker)
 library(gapminder)
 library(patchwork)
-library(metR)
 library(dplyr)
 library(visreg)
 
@@ -134,9 +133,9 @@ df$G = 1/df$Pe # mixing intensity
 
 #### Import data from matlab and determine dimless tavg ####
 ## load helper functions
-source(file = "code/R/utils.R")
+source(file = "code/r/utils.R")
 ## import data from matlab, saves intermediate file under data/r_outputs/matlab_res.Rdata
-source(file = "code/R/import_from_matlab.R")
+source(file = "code/r/import_from_matlab.R")
 ## load matlab data
 load(file = "data/r_outputs/matlab_res.Rdata")
 

@@ -1,8 +1,6 @@
 # StratRecRes_supp
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20813310.svg)](https://doi.org/10.5281/zenodo.20813310)
-
-Code and supplementary data for "Sediment accumulation, rather than mixing, controls the temporal resolution of the sedimentological record".
+Code and supplementary data for "Despite mixing, sediment accumulation governs the resolution of the sedimentary record".
 
 ## Authors
 
@@ -47,12 +45,6 @@ This repository contains data from
 
 * Hohmann, Niklas. 2022. “Global Compilation of Surface Mixed Layer Parameters (Sedimentation Rate, Bioturbation Depth, Mixing Intensity) from Marine Environments: The SMLBase v1.0.” Frontiers in Earth Science 10 (December):1013174. [DOI: 10.3389/feart.2022.1013174](https://doi.org/10.3389/feart.2022.1013174).
 * Tomašových, Adam, Ivo Gallmetzer, Alexandra Haselmair, Darrell S. Kaufman, Martina Kralj, Daniele Cassin, Roberto Zonta, and Martin Zuschin. 2018. “Tracing the Effects of Eutrophication on Molluscan Communities in Sediment Cores: Outbreaks of an Opportunistic Species Coincide with Reduced Bioturbation and High Frequency of Hypoxia in the Adriatic Sea.” Paleobiology 44 (4): 575–602. [DOI: 10.1017/pab.2018.22](https://doi.org/10.1017/pab.2018.22).
-
-## Citation
-
-To cite this repository, please use
-
-* Hohmann, N. (2026). Sediment accumulation, rather than mixing, controls the temporal resolution of the sedimentological record: Supplementary Code. Zenodo. https://doi.org/10.5281/zenodo.20644846
 
 ## Copyright
 
